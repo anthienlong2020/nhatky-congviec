@@ -347,8 +347,8 @@ function vHome() {
   ];
   return `
   <div class="hdr">
-    <div class="ava">${initials(S.settings.owner)}</div>
-    <div class="grow"><div class="hello">${greet}</div><div class="hname">${esc(S.settings.owner)}</div><div class="mu sm">${WD[d.getDay()]}, ${fmtDate(t)}</div></div>
+    <div class="ava" onclick="nameForm()">${initials(S.settings.owner)}</div>
+    <div class="grow" onclick="nameForm()" style="cursor:pointer"><div class="hello">${greet}</div><div class="hname">${esc(S.settings.owner)} <span class="mu" style="font-size:14px;font-weight:400">${I('edit', 's')}</span></div><div class="mu sm">${WD[d.getDay()]}, ${fmtDate(t)}</div></div>
     <button class="bell" onclick="go('#/jobs/ton')">${I('bell')}${carry.length ? `<span class="dot">${carry.length}</span>` : ''}</button>
   </div>
   <div class="stats">${st.map((s, i) => `<button class="stat ${i === 4 ? 'full' : ''}" onclick="go('#/jobs/${s[5]}')"><div class="ic" style="background:${s[4]};color:${s[3]}">${I(s[2])}</div><div><div class="lb">${s[0]}</div><div class="nm">${s[1]}</div></div></button>`).join('')}</div>
@@ -360,6 +360,12 @@ function vHome() {
   ${todays.length ? todays.map(jobCard).join('') : `<div class="card empty">Hôm nay chưa có lịch.<br><br><button class="btn" onclick="go('#/jobedit/new')">${I('plus')} Thêm việc</button>${!S.jobs.length && !DEMO ? `<br><br><button class="lnk" onclick="setDemo(true)">Hoặc xem thử với dữ liệu mẫu</button>` : ''}</div>`}
   ${carry.length ? `<div class="sec"><h2 class="rd">Việc tồn từ hôm trước (${carry.length})</h2></div>${carry.map(jobCard).join('')}` : ''}`;
 }
+function nameForm() {
+  openSheet(`<h3>Tên của bạn</h3><div class="mu sm">Tên này hiện ở lời chào trang chủ.</div>
+  <input class="in" id="fName" style="margin-top:10px" value="${S.settings.owner === DEF_SETTINGS.owner ? '' : esc(S.settings.owner)}" placeholder="VD: Long Nguyễn">
+  <button class="btn w" style="margin-top:14px" onclick="saveName()">Lưu</button>`);
+}
+async function saveName() { const v = $('#fName').value.trim(); if (!v) return toast('Nhập tên'); S.settings.owner = v; await saveSettings(); closeSheet(); render(); }
 function toggleMoney() { S.settings.hideMoney = !S.settings.hideMoney; saveSettings(); render(); }
 
 /* ========== Danh sách công việc ========== */
@@ -768,6 +774,7 @@ async function seedDemo() {
     await Store.open(); await loadAll(); await FolderSync.init(); await seedDemo();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
     render();
+    if (!DEMO && S.settings.owner === DEF_SETTINGS.owner && !S.jobs.length) nameForm();
     if (FolderSync.handle) FolderSync.syncNow(false);
   } catch (e) { $('#app').innerHTML = `<div class="empty">Không mở được bộ nhớ của app: ${esc(e.message)}<br>Hãy mở bằng Chrome hoặc Safari (không dùng chế độ ẩn danh).</div>`; }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
