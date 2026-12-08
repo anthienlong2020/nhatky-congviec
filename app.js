@@ -96,6 +96,7 @@ const Store = (() => {
     get: (s, id) => tx(s, 'readonly', o => o.get(id)),
     put: (s, v) => tx(s, 'readwrite', o => o.put(v)),
     keys: s => tx(s, 'readonly', o => o.getAllKeys()),
+    del: (s, id) => tx(s, 'readwrite', o => o.delete(id)),
   };
 })();
 
@@ -431,7 +432,20 @@ function vJob(id) {
   </div>
   <div class="card"><div class="row sb"><b>Nhật ký công việc</b><button class="lnk" onclick="logForm('${id}')">+ Ghi nhật ký</button></div>
     <div class="tl">${(j.log || []).slice().reverse().map(e => `<div class="e"><div class="mu sm">${fmtFull(e.at)}</div>${esc(e.text)}</div>`).join('') || '<div class="mu">Chưa có.</div>'}</div></div>
-  ${s !== 'huy' && s !== 'hoan_thanh' ? `<div style="text-align:center;margin:10px 0 30px"><button class="lnk" style="color:#6b7280" onclick="jobAct('${id}','cancel')">Hủy việc này (vẫn lưu lại, khôi phục được)</button></div>` : ''}`;
+  <div style="text-align:center;margin:10px 0 30px">${s !== 'huy' && s !== 'hoan_thanh' ? `<button class="lnk" style="color:#6b7280" onclick="jobAct('${id}','cancel')">Hủy việc này (vẫn lưu lại, khôi phục được)</button><br>` : ''}<button class="lnk" style="color:var(--rd)" onclick="delJobForm('${id}')">${I('edit', 's')} Xóa việc này vĩnh viễn</button></div>`;
+}
+function delJobForm(id) {
+  const j = jobById(id); if (!j) return;
+  const np = (j.photos?.before?.length || 0) + (j.photos?.after?.length || 0);
+  openSheet(`<h3 class="rd">Xóa việc này?</h3><div><b>${esc(j.title)}</b><br><span class="mu sm">${esc(custById(j.customerId)?.name || '')} · ${fmtDate(j.date)}</span></div>
+  <div class="note" style="border-color:var(--rd);background:#fef2f2;margin-top:10px"><b style="color:var(--rd)">Xóa là mất hẳn, không khôi phục được</b>Mất luôn ${np} ảnh, ${(j.payments || []).length} khoản thu (${money(paid(j))}), ${(j.expenses || []).length} khoản chi và nhật ký của việc này. Số liệu dòng tiền sẽ giảm theo.${FolderSync.handle ? '<br>File ảnh đã ghi trong thư mục máy và các bản saoluu_hangngay không bị app xóa.' : ''}</div>
+  <div class="two" style="margin-top:14px"><button class="btn o" onclick="closeSheet()">Không xóa</button><button class="btn r" onclick="delJob('${id}')">Xóa vĩnh viễn</button></div>`);
+}
+async function delJob(id) {
+  const j = jobById(id); if (!j) return;
+  for (const k of ['before', 'after']) for (const pid of (j.photos?.[k] || [])) await Store.del('photos', pid);
+  await Store.del('jobs', id); S.jobs = S.jobs.filter(x => x.id !== id);
+  FolderSync.schedule(); closeSheet(); toast('Đã xóa việc'); location.replace('#/jobs/all');
 }
 async function jobAct(id, act) {
   const j = jobById(id); if (!j) return;
