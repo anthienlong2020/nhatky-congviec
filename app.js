@@ -65,8 +65,8 @@ const I = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24">${P[n] || ''}<
 /* ========== Trạng thái ========== */
 const ST = {
   cho_lam:        { t: 'Chờ làm',        c: '#2563eb' },
-  dang_lam:       { t: 'Đang làm',       c: '#ea580c' },
-  cho_khach_duyet:{ t: 'Chờ khách duyệt',c: '#ca8a04' },
+  dang_lam:       { t: 'Đang thực hiện',       c: '#ea580c' },
+  cho_khach_duyet:{ t: 'Đã thực hiện',c: '#ca8a04' },
   cho_lam_lai:    { t: 'Chờ làm lại',    c: '#dc2626' },
   hoan_thanh:     { t: 'Hoàn thành',     c: '#16a34a' },
   huy:            { t: 'Đã hủy',         c: '#6b7280' },
@@ -341,8 +341,8 @@ function vHome() {
   const daThu = sum(monthPays(ym)); const phaiThu = act.reduce((s, j) => s + remain(j), 0);
   const st = [
     ['Việc hôm nay', todays.length, 'cal', '#f97316', '#fff1e6', 'today'],
-    ['Đang làm', act.filter(j => j.status === 'dang_lam').length, 'wrench', '#3b82f6', '#eaf2ff', 'dang_lam'],
-    ['Chờ khách duyệt', act.filter(j => j.status === 'cho_khach_duyet').length, 'clock', '#eab308', '#fef9e6', 'cho_khach_duyet'],
+    ['Đang thực hiện', act.filter(j => j.status === 'dang_lam').length, 'wrench', '#3b82f6', '#eaf2ff', 'dang_lam'],
+    ['Đã thực hiện', act.filter(j => j.status === 'cho_khach_duyet').length, 'clock', '#eab308', '#fef9e6', 'cho_khach_duyet'],
     ['Chờ thanh toán', act.filter(isWaitPay).length, 'card', '#a855f7', '#f5edff', 'cho_tt'],
     ['Hoàn thành hôm nay', act.filter(j => j.status === 'hoan_thanh' && tsDay(j.checkOut) === t).length, 'ok', '#22c55e', '#eafaf0', 'xong_hn'],
   ];
@@ -371,7 +371,7 @@ function toggleMoney() { S.settings.hideMoney = !S.settings.hideMoney; saveSetti
 
 /* ========== Danh sách công việc ========== */
 let jobQ = '';
-const FILTERS = [['all', 'Tất cả'], ['today', 'Hôm nay'], ['ton', 'Việc tồn'], ['cho_lam', 'Chờ làm'], ['dang_lam', 'Đang làm'], ['cho_khach_duyet', 'Chờ khách duyệt'], ['cho_lam_lai', 'Chờ làm lại'], ['cho_tt', 'Chờ thanh toán'], ['hoan_thanh', 'Hoàn thành'], ['xong_hn', 'Xong hôm nay'], ['huy', 'Đã hủy']];
+const FILTERS = [['all', 'Tất cả'], ['today', 'Hôm nay'], ['ton', 'Việc tồn'], ['cho_lam', 'Chờ làm'], ['dang_lam', 'Đang thực hiện'], ['cho_khach_duyet', 'Đã thực hiện'], ['cho_lam_lai', 'Chờ làm lại'], ['cho_tt', 'Chờ thanh toán'], ['hoan_thanh', 'Hoàn thành'], ['xong_hn', 'Xong hôm nay'], ['huy', 'Đã hủy']];
 function filterJobs(f) {
   const t = today(); let js = f === 'huy' ? S.jobs.filter(j => j.status === 'huy') : activeJobs();
   if (f === 'today') js = js.filter(j => j.date === t);
@@ -401,7 +401,7 @@ function vJob(id) {
   let acts = '';
   const s = j.status;
   if (s === 'cho_lam' || s === 'cho_lam_lai') acts += `<button class="btn full" onclick="jobAct('${id}','start')">${I('in')} Bắt đầu làm (ghi giờ vào)</button>`;
-  if (s === 'dang_lam') acts += `<button class="btn g full" onclick="jobAct('${id}','done')">${I('ok')} Hoàn thành (ghi giờ ra)</button><button class="btn y" onclick="jobAct('${id}','approve')">Chờ khách duyệt</button><button class="btn r" onclick="jobAct('${id}','later')">${I('repeat', 's')} Chưa xong</button>`;
+  if (s === 'dang_lam') acts += `<button class="btn g full" onclick="jobAct('${id}','done')">${I('ok')} Hoàn thành (ghi giờ ra)</button><button class="btn y" onclick="jobAct('${id}','approve')">Đã thực hiện</button><button class="btn r" onclick="jobAct('${id}','later')">${I('repeat', 's')} Chưa xong</button>`;
   if (s === 'cho_khach_duyet') acts += `<button class="btn" onclick="jobAct('${id}','resume')">Khách đã duyệt, làm tiếp</button><button class="btn r" onclick="jobAct('${id}','later')">Hẹn ngày khác</button>`;
   if (s === 'hoan_thanh') acts += `<button class="btn full" onclick="go('#/bienban/${id}')">${I('doc')} Phiếu dịch vụ</button><button class="btn o full" onclick="jobAct('${id}','reopen')">Mở lại việc (phát sinh thêm)</button>`;
   if (s === 'huy') acts += `<button class="btn o full" onclick="jobAct('${id}','restore')">Khôi phục việc</button>`;
@@ -409,7 +409,7 @@ function vJob(id) {
   <div class="card">
     <div class="row sb">${badge(s)}<span class="mu sm">${esc(j.code || '')}</span></div>
     <div class="kv" style="margin-top:8px"><div class="k">Ngày hẹn</div><div class="v">${WD[new Date(j.date + 'T00:00').getDay()]}, ${fmtDate(j.date)} ${esc(j.time || '')}</div></div>
-    ${j.checkIn ? `<div class="kv"><div class="k">Giờ vào → ra</div><div class="v">${fmtDT(j.checkIn)}${j.checkOut ? ' → ' + fmtDT(j.checkOut) : ' → (đang làm)'}</div></div>` : ''}
+    ${j.checkIn ? `<div class="kv"><div class="k">Giờ vào → ra</div><div class="v">${fmtDT(j.checkIn)}${j.checkOut ? ' → ' + fmtDT(j.checkOut) : ' → (đang thực hiện)'}</div></div>` : ''}
     <div class="kv"><div class="k">Khách hàng</div><div class="v"><a href="#/cust/${c.id}">${esc(c.name || '')}</a></div></div>
     ${c.phone ? `<div class="kv"><div class="k">Điện thoại</div><div class="v row sb"><span>${esc(c.phone)}</span><a class="btn g" style="padding:6px 12px" href="tel:${esc(c.phone.replace(/\s/g, ''))}">${I('phone', 's')} Gọi</a></div></div>` : ''}
     ${j.address ? `<div class="kv"><div class="k">Địa chỉ</div><div class="v">${esc(j.address)}<br><a class="or sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(j.address)}">Mở bản đồ chỉ đường</a></div></div>` : ''}
@@ -456,7 +456,7 @@ async function jobAct(id, act) {
       <div class="mu sm" style="margin-top:8px">Giờ ra sẽ ghi là ${fmtDT(now)}. Nhớ thêm ảnh "sau khi hoàn thành".</div>
       <button class="btn g w" style="margin-top:14px" onclick="doneJob('${id}')">Xác nhận hoàn thành</button>`);
   }
-  else if (act === 'approve') { j.status = 'cho_khach_duyet'; logJob(j, 'Báo giá / chờ khách duyệt'); }
+  else if (act === 'approve') { j.status = 'cho_khach_duyet'; logJob(j, 'Chuyển sang Đã thực hiện'); }
   else if (act === 'resume') { j.status = 'dang_lam'; if (!j.checkIn) j.checkIn = now; logJob(j, 'Khách đã duyệt, làm tiếp'); }
   else if (act === 'later') {
     return openSheet(`<h3>Chưa xong – hẹn làm lại</h3><label class="f">Lý do chưa xong / việc đã làm được</label><textarea class="in" id="fWhy" placeholder="VD: chờ mua ống thay, chờ khô keo…"></textarea>
