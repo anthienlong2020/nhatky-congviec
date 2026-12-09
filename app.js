@@ -403,7 +403,7 @@ function vJob(id) {
   if (s === 'cho_lam' || s === 'cho_lam_lai') acts += `<button class="btn full" onclick="jobAct('${id}','start')">${I('in')} Bắt đầu làm (ghi giờ vào)</button>`;
   if (s === 'dang_lam') acts += `<button class="btn g full" onclick="jobAct('${id}','done')">${I('ok')} Hoàn thành (ghi giờ ra)</button><button class="btn y" onclick="jobAct('${id}','approve')">Chờ khách duyệt</button><button class="btn r" onclick="jobAct('${id}','later')">${I('repeat', 's')} Chưa xong</button>`;
   if (s === 'cho_khach_duyet') acts += `<button class="btn" onclick="jobAct('${id}','resume')">Khách đã duyệt, làm tiếp</button><button class="btn r" onclick="jobAct('${id}','later')">Hẹn ngày khác</button>`;
-  if (s === 'hoan_thanh') acts += `<button class="btn full" onclick="go('#/bienban/${id}')">${I('doc')} Biên bản nghiệm thu</button><button class="btn o full" onclick="jobAct('${id}','reopen')">Mở lại việc (phát sinh thêm)</button>`;
+  if (s === 'hoan_thanh') acts += `<button class="btn full" onclick="go('#/bienban/${id}')">${I('doc')} Phiếu dịch vụ</button><button class="btn o full" onclick="jobAct('${id}','reopen')">Mở lại việc (phát sinh thêm)</button>`;
   if (s === 'huy') acts += `<button class="btn o full" onclick="jobAct('${id}','restore')">Khôi phục việc</button>`;
   return topbar(j.title, `<button class="ib" onclick="go('#/jobedit/${id}')">${I('edit')}</button>`) + `
   <div class="card">
@@ -417,7 +417,7 @@ function vJob(id) {
     <div class="acts">${acts}</div>
   </div>
   <div class="card">
-    <div class="note"><b>Tình trạng thiết bị / Hiện trạng khảo sát</b>${esc(j.device || '—').replace(/\n/g, '<br>')}</div>
+    <div class="note"><b>Tình trạng thiết bị / Công việc thực hiện</b>${esc(j.device || '—').replace(/\n/g, '<br>')}</div>
     <div class="note"><b>Kết quả thực hiện</b>${esc(j.result || '(chưa ghi)').replace(/\n/g, '<br>')}</div>
     ${j.note ? `<div class="note" style="border-color:#9ca3af;background:#f9fafb"><b style="color:#4b5563">Ghi chú</b>${esc(j.note).replace(/\n/g, '<br>')}</div>` : ''}
   </div>
@@ -468,7 +468,7 @@ async function jobAct(id, act) {
   else if (act === 'restore') { j.status = 'cho_lam'; logJob(j, 'Khôi phục việc'); }
   await save('jobs', j); render();
 }
-async function doneJob(id) { const j = jobById(id); j.result = $('#fRes').value.trim(); j.checkOut = Date.now(); j.status = 'hoan_thanh'; logJob(j, 'Hoàn thành' + (j.result ? ': ' + j.result : '')); await save('jobs', j); closeSheet(); render(); toast('Đã hoàn thành. Xem Biên bản nghiệm thu ở nút cam.'); }
+async function doneJob(id) { const j = jobById(id); j.result = $('#fRes').value.trim(); j.checkOut = Date.now(); j.status = 'hoan_thanh'; logJob(j, 'Hoàn thành' + (j.result ? ': ' + j.result : '')); await save('jobs', j); closeSheet(); render(); toast('Đã hoàn thành. Xem Phiếu dịch vụ ở nút cam.'); }
 async function laterJob(id) {
   const j = jobById(id); const why = $('#fWhy').value.trim(); const d = $('#fD').value || addDays(today(), 1);
   if (j.checkIn && !j.checkOut) j.checkOut = Date.now();
@@ -529,7 +529,7 @@ function vJobEdit(id, custId) {
   <div class="two"><div><label class="f">Ngày thực hiện</label><input class="in" type="date" id="eDate" value="${esc(j.date)}"></div><div><label class="f">Giờ hẹn</label><input class="in" type="time" id="eTime" value="${esc(j.time || '')}"></div></div>
   <label class="f">Nhân viên phụ trách</label><input class="in" id="eStaff" list="dlStaff" value="${esc(j.staff || '')}">
   <datalist id="dlStaff">${S.staff.map(x => `<option value="${esc(x.name)}">`).join('')}</datalist>
-  <label class="f">Tình trạng thiết bị / hiện trạng khảo sát</label><textarea class="in" id="eDev" placeholder="VD: Thông từ phễu dưới cầu thang, nghẹt 2 tầng…">${esc(j.device || '')}</textarea>
+  <label class="f">Tình trạng thiết bị / Công việc thực hiện</label><textarea class="in" id="eDev" placeholder="VD: Thông từ phễu dưới cầu thang, nghẹt 2 tầng…">${esc(j.device || '')}</textarea>
   <label class="f">Kết quả thực hiện</label><textarea class="in" id="eRes">${esc(j.result || '')}</textarea>
   <label class="f">Ghi chú</label><textarea class="in" id="eNote">${esc(j.note || '')}</textarea>
   <div class="two"><div><label class="f">Giá / tổng tiền</label><input class="in" id="ePrice" inputmode="numeric" value="${numStr(j.price)}" oninput="moneyInput(this)"></div>
@@ -634,7 +634,7 @@ function vMore() {
   const fs = FolderSync;
   const store = fs.handle ? `Đang lưu vào thư mục "${esc(fs.handle.name)}"${fs.last ? ' · lần cuối ' + fmtDT(fs.last) : ''}` : 'Lưu trong bộ nhớ app trên máy';
   const items = [['#/cash', 'coin', 'Dòng tiền thu chi', 'Đã thu hôm nay, trong tháng, còn phải thu'], ['#/storage', 'folder', 'Lưu trữ & sao lưu', store],
-    ['#/settings', 'gear', 'Thông tin cửa hàng', 'Tên, SĐT, bảo hành in trên biên bản'], ['#/help', 'doc', 'Hướng dẫn sử dụng', 'Cài lên điện thoại, cách lưu dữ liệu']];
+    ['#/settings', 'gear', 'Thông tin cửa hàng', 'Tên, SĐT, bảo hành in trên phiếu dịch vụ'], ['#/help', 'doc', 'Hướng dẫn sử dụng', 'Cài lên điện thoại, cách lưu dữ liệu']];
   return `<div class="topbar" style="padding-left:14px"><h1>Thêm</h1></div>
   ${items.map(([h, ic, t, d]) => `<div class="item" onclick="go('${h}')"><div class="av2">${I(ic)}</div><div class="grow"><b>${t}</b><div class="mu sm">${d}</div></div>${I('right', 's')}</div>`).join('')}
   <div class="item" onclick="setDemo(${!DEMO})"><div class="av2">${I('eye')}</div><div class="grow"><b>${DEMO ? 'Tắt xem thử, về dữ liệu thật' : 'Xem thử với dữ liệu mẫu'}</b><div class="mu sm">Dữ liệu mẫu để riêng, không lẫn vào dữ liệu thật</div></div></div>
@@ -671,7 +671,7 @@ function vSettings() {
   const s = S.settings;
   return topbar('Thông tin cửa hàng') + `<div class="card">
   <label class="f">Tên của bạn (hiện ở lời chào)</label><input class="in" id="gO" value="${esc(s.owner)}">
-  <label class="f">Tên công ty / cửa hàng (in trên biên bản)</label><input class="in" id="gC" value="${esc(s.company)}">
+  <label class="f">Tên công ty / cửa hàng (in trên phiếu dịch vụ, sửa được ngay trên phiếu)</label><input class="in" id="gC" value="${esc(s.company)}">
   <label class="f">Số điện thoại hỗ trợ</label><input class="in" id="gP" type="tel" value="${esc(s.phone)}">
   <label class="f">Địa chỉ</label><input class="in" id="gA" value="${esc(s.address)}">
   <label class="f">Bảo hành mặc định (tháng)</label><input class="in" id="gW" type="number" value="${esc(s.warrantyMonths)}">
@@ -708,7 +708,7 @@ function vHelp() {
   <b>iPhone (Safari):</b> mở link → nút Chia sẻ (ô vuông có mũi tên) → "Thêm vào MH chính".</p>
   <p>Sau lần mở đầu, app chạy được cả khi không có mạng.</p>
   <b>Quy trình 1 việc</b>
-  <p>1. Bấm + ở tab Công việc để tạo việc (khách mới tự lưu vào danh bạ).<br>2. Tới nơi: "Bắt đầu làm" để ghi giờ vào, chụp ảnh trước khi làm.<br>3. Xong: "Hoàn thành" ghi giờ ra, chụp ảnh sau, ghi thu tiền.<br>4. Chưa xong: "Chưa xong" → chọn ngày hẹn, việc sang trạng thái Chờ làm lại và hiện ở lịch ngày đó.<br>5. Bấm "Biên bản nghiệm thu" để gửi khách (In / Lưu PDF hoặc Chia sẻ).</p>
+  <p>1. Bấm + ở tab Công việc để tạo việc (khách mới tự lưu vào danh bạ).<br>2. Tới nơi: "Bắt đầu làm" để ghi giờ vào, chụp ảnh trước khi làm.<br>3. Xong: "Hoàn thành" ghi giờ ra, chụp ảnh sau, ghi thu tiền.<br>4. Chưa xong: "Chưa xong" → chọn ngày hẹn, việc sang trạng thái Chờ làm lại và hiện ở lịch ngày đó.<br>5. Bấm "Phiếu dịch vụ" để gửi khách (In / Lưu PDF hoặc Chia sẻ).</p>
   <b>Dữ liệu</b><p>Tất cả lưu trên máy, không cần mạng. Nhớ sao lưu ra file thường xuyên (Thêm → Lưu trữ & sao lưu).</p></div>`;
 }
 function setDemo(on) {
@@ -716,7 +716,7 @@ function setDemo(on) {
   location.hash = '#/'; location.reload();
 }
 
-/* ========== Biên bản nghiệm thu ========== */
+/* ========== Phiếu dịch vụ ========== */
 function vBienBan(id) {
   const j = jobById(id); if (!j) return topbar('Không tìm thấy');
   const c = custById(j.customerId) || {}, s = S.settings;
@@ -726,19 +726,19 @@ function vBienBan(id) {
   let n = 0;
   const figs = (arr, cap) => arr.map(p => `<figure onclick="viewPhoto('${p}')"><img data-pid="${p}" alt=""><figcaption>${++n}. ${cap}</figcaption></figure>`).join('');
   const total = j.photos.before.length + j.photos.after.length;
-  return `<div class="topbar noprint"><button class="ib" onclick="back()">${I('back')}</button><h1>Biên bản nghiệm thu</h1>
+  return `<div class="topbar noprint"><button class="ib" onclick="back()">${I('back')}</button><h1>Phiếu dịch vụ</h1>
     <button class="ib" onclick="shareBB('${id}')">${I('share')}</button><button class="ib" onclick="window.print()">${I('print')}</button></div>
   <div class="mu sm noprint" style="margin-top:8px">Bấm biểu tượng máy in → chọn "Lưu dưới dạng PDF" để gửi khách qua Zalo.</div>
   <div class="bb">
-    <div class="bbhead"><div class="co">${esc(s.company)}</div><div class="mu sm">${esc(s.address)}${s.phone ? ' · ĐT: ' + esc(s.phone) : ''}</div></div>
-    <div class="bbtitle">BIÊN BẢN NGHIỆM THU</div><div class="bbsub">Mã phiếu: ${esc(j.code || j.id)} · Ngày ${fmtDate(tsDay(j.checkOut) || j.date)}</div>
+    <div class="bbhead"><div class="co" onclick="companyForm()" style="cursor:pointer">${esc(s.company)} <span class="noprint mu" style="font-weight:400">${I('edit', 's')}</span></div><div class="mu sm">${esc(s.address)}${s.phone ? ' · ĐT: ' + esc(s.phone) : ''}</div></div>
+    <div class="bbtitle">PHIẾU DỊCH VỤ</div><div class="bbsub">Mã phiếu: ${esc(j.code || j.id)} · Ngày ${fmtDate(tsDay(j.checkOut) || j.date)}</div>
     <h2>THÔNG TIN CÔNG VIỆC</h2>
     <div class="kv"><div class="k">Công việc</div><div class="v b">${esc(j.title)}</div></div>
     <div class="kv"><div class="k">Khách hàng</div><div class="v">${esc(c.name || '')}${c.phone ? ' · ' + esc(c.phone) : ''}</div></div>
     <div class="kv"><div class="k">Địa chỉ</div><div class="v">${esc(j.address || '')}</div></div>
     <div class="kv"><div class="k">Thời gian</div><div class="v">${j.checkIn ? fmtFull(j.checkIn) : fmtDate(j.date)}${j.checkOut ? ' → ' + fmtFull(j.checkOut) : ''}</div></div>
     <div class="kv"><div class="k">Kỹ thuật viên</div><div class="v">${esc(j.staff || '')}</div></div>
-    <div class="note"><b>Hiện trạng khảo sát</b>${esc(j.device || '—').replace(/\n/g, '<br>')}</div>
+    <div class="note"><b>Công việc thực hiện</b>${esc(j.device || '—').replace(/\n/g, '<br>')}</div>
     <div class="note"><b>Kết quả thực hiện</b>${esc(j.result || '—').replace(/\n/g, '<br>')}</div>
     <h2>HÌNH ẢNH CÔNG VIỆC (${total})</h2>
     ${j.photos.before.length ? `<div class="bbsub2">Hiện trạng trước khi làm</div><div class="bbph">${figs(j.photos.before, 'Hiện trạng trước khi làm')}</div>` : ''}
@@ -748,15 +748,45 @@ function vBienBan(id) {
     ${j.warrantyMonths ? `<h2>THÔNG TIN BẢO HÀNH</h2>
     <div class="bh"><div class="l">BẢO HÀNH<br>${j.warrantyMonths} THÁNG</div><div class="m"><div class="mu">Thời gian bảo hành</div><b>${fmtFull(start)} → ${fmtFull(end.getTime())}</b><div class="${valid ? 'or' : 'rd'} b">${valid ? 'Còn hiệu lực' : 'Hết hiệu lực'}</div>
     <div style="margin-top:6px">${esc(s.warrantyTerms).split('\n').filter(Boolean).map(x => '✓ ' + x).join('<br>')}</div></div></div>` : ''}
-    <div class="sign"><b>Đại diện khách hàng</b><b>Kỹ thuật viên</b><div></div><div></div><span>${esc(c.name || '')}</span><span>${esc(j.staff || '')}</span></div>
+    <div class="sign"><b>Đại diện khách hàng</b><b>Người thực hiện</b>
+      <div class="sg">${j.signs?.customer ? `<img src="${j.signs.customer}" alt="">` : ''}</div><div class="sg">${j.signs?.staff ? `<img src="${j.signs.staff}" alt="">` : ''}</div>
+      <span>${esc(c.name || '')}</span><span>${esc(j.staff || '')}</span>
+      <button class="btn o noprint" style="margin-top:6px" onclick="signForm('${id}','customer')">${I('edit', 's')} ${j.signs?.customer ? 'Ký lại' : 'Khách ký'}</button><button class="btn o noprint" style="margin-top:6px" onclick="signForm('${id}','staff')">${I('edit', 's')} ${j.signs?.staff ? 'Ký lại' : 'Thợ ký'}</button></div>
     <h2>LIÊN HỆ HỖ TRỢ VÀ BẢO HÀNH</h2>
     <div class="note"><b style="font-size:15px">${esc(s.company)}</b>Khi cần hỗ trợ hoặc bảo hành, vui lòng liên hệ và cung cấp mã phiếu ${esc(j.code || '')}.${s.phone ? ' ĐT: <b style="display:inline;color:inherit">' + esc(s.phone) + '</b>' : ''}</div>
   </div>`;
 }
+function companyForm() {
+  openSheet(`<h3>Tên công ty / cửa hàng</h3><div class="mu sm">Tên này in trên đầu mọi phiếu dịch vụ.</div>
+  <input class="in" id="fCo" style="margin-top:10px" value="${esc(S.settings.company === DEF_SETTINGS.company ? '' : S.settings.company)}" placeholder="VD: Dịch vụ sửa chữa Long Nguyễn">
+  <button class="btn w" style="margin-top:14px" onclick="saveCompany()">Lưu</button>`);
+}
+async function saveCompany() { const v = $('#fCo').value.trim(); if (!v) return toast('Nhập tên'); S.settings.company = v; await saveSettings(); closeSheet(); render(); }
+let padDrawn = false;
+function signForm(id, who) {
+  const j = jobById(id); const name = who === 'customer' ? (custById(j.customerId)?.name || 'Khách hàng') : (j.staff || 'Người thực hiện');
+  openSheet(`<h3>${who === 'customer' ? 'Khách hàng ký' : 'Người thực hiện ký'}</h3><div class="mu sm">${esc(name)} · dùng ngón tay vẽ chữ ký vào khung</div>
+  <canvas id="pad" style="margin-top:10px"></canvas>
+  <div class="two" style="margin-top:12px"><button class="btn o" onclick="padClear()">Xóa nét vẽ</button><button class="btn" onclick="padSave('${id}','${who}')">Lưu chữ ký</button></div>`);
+  const c = $('#pad'), r = c.getBoundingClientRect(), k = 2; c.width = r.width * k; c.height = r.height * k;
+  const x = c.getContext('2d'); x.scale(k, k); x.lineWidth = 2.4; x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#0b2a5b'; padDrawn = false;
+  let down = false, lx = 0, ly = 0;
+  const pt = e => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  c.onpointerdown = e => { down = true; [lx, ly] = pt(e); c.setPointerCapture(e.pointerId); x.beginPath(); x.arc(lx, ly, 1.2, 0, 6.3); x.fillStyle = '#0b2a5b'; x.fill(); padDrawn = true; };
+  c.onpointermove = e => { if (!down) return; const [px, py] = pt(e); x.beginPath(); x.moveTo(lx, ly); x.lineTo(px, py); x.stroke(); lx = px; ly = py; };
+  c.onpointerup = c.onpointercancel = () => { down = false; };
+}
+function padClear() { const c = $('#pad'); c.getContext('2d').clearRect(0, 0, c.width, c.height); padDrawn = false; }
+async function padSave(id, who) {
+  if (!padDrawn) return toast('Chưa có chữ ký');
+  const j = jobById(id); j.signs = j.signs || {}; j.signs[who] = $('#pad').toDataURL('image/png');
+  logJob(j, `${who === 'customer' ? 'Khách hàng' : 'Người thực hiện'} ký phiếu dịch vụ`);
+  await save('jobs', j); closeSheet(); render(); toast('Đã lưu chữ ký');
+}
 async function shareBB(id) {
   const j = jobById(id), c = custById(j.customerId) || {}, s = S.settings;
-  const txt = `BIÊN BẢN NGHIỆM THU ${j.code}\n${s.company}\nCông việc: ${j.title}\nKhách: ${c.name || ''} ${c.phone || ''}\nĐịa chỉ: ${j.address || ''}\nThời gian: ${fmtFull(j.checkIn)} → ${fmtFull(j.checkOut)}\nHiện trạng: ${j.device || ''}\nKết quả: ${j.result || ''}\nBảo hành: ${j.warrantyMonths || 0} tháng\nLiên hệ: ${s.phone || ''}`;
-  if (navigator.share) { try { await navigator.share({ title: 'Biên bản nghiệm thu ' + j.code, text: txt }); } catch (e) {} }
+  const txt = `PHIẾU DỊCH VỤ ${j.code}\n${s.company}\nCông việc: ${j.title}\nKhách: ${c.name || ''} ${c.phone || ''}\nĐịa chỉ: ${j.address || ''}\nThời gian: ${fmtFull(j.checkIn)} → ${fmtFull(j.checkOut)}\nCông việc thực hiện: ${j.device || ''}\nKết quả: ${j.result || ''}\nBảo hành: ${j.warrantyMonths || 0} tháng\nLiên hệ: ${s.phone || ''}`;
+  if (navigator.share) { try { await navigator.share({ title: 'Phiếu dịch vụ ' + j.code, text: txt }); } catch (e) {} }
   else { try { await navigator.clipboard.writeText(txt); toast('Đã chép nội dung, dán vào Zalo để gửi'); } catch (e) { toast('Dùng nút In → Lưu PDF để gửi'); } }
 }
 
