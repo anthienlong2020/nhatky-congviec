@@ -277,7 +277,7 @@ function go(h) { if (location.hash === h) render(); else location.hash = h; }
 function back() { if (history.length > 1) history.back(); else go('#/'); }
 window.addEventListener('hashchange', () => { closeSheet(); render(); window.scrollTo(0, 0); });
 
-const TABS = [['#/', 'home', 'Trang chủ'], ['#/jobs', 'bag', 'Công việc'], ['#/customers', 'users', 'Khách hàng'], ['#/staff', 'ucheck', 'Nhân viên'], ['#/more', 'dots', 'Thêm']];
+const TABS = [['#/', 'home', 'Trang chủ'], ['#/jobs', 'bag', 'Công việc'], ['#/more', 'users', 'Quản lý']];
 function renderTabs(cur) {
   $('#tabbar').innerHTML = TABS.map(([h, ic, t]) => `<button class="${cur === h ? 'on' : ''}" onclick="go('${h}')">${I(ic)}<span>${t}</span></button>`).join('');
 }
@@ -295,10 +295,10 @@ function render() {
       case 'jobs': html = vJobs(a || 'all'); renderTabs('#/jobs'); setFab(() => go('#/jobedit/new')); break;
       case 'job': html = vJob(a); break;
       case 'jobedit': html = vJobEdit(a, route[2]); break;
-      case 'customers': html = vCustomers(); renderTabs('#/customers'); setFab(() => go('#/custedit/new')); break;
+      case 'customers': html = vCustomers(); renderTabs('#/more'); setFab(() => go('#/custedit/new')); break;
       case 'cust': html = vCust(a); break;
       case 'custedit': html = vCustEdit(a); break;
-      case 'staff': html = vStaff(); renderTabs('#/staff'); setFab(() => go('#/staffedit/new')); break;
+      case 'staff': html = vStaff(); renderTabs('#/more'); setFab(() => go('#/staffedit/new')); break;
       case 'staffv': html = vStaffView(a); break;
       case 'staffedit': html = vStaffEdit(a); break;
       case 'more': html = vMore(); renderTabs('#/more'); break;
@@ -310,7 +310,7 @@ function render() {
       default: html = vHome(); renderTabs('#/');
     }
   } catch (e) { console.error(e); html = `<div class="empty">Có lỗi: ${esc(e.message)}</div>`; }
-  $('#app').innerHTML = (DEMO ? '<div class="demo">Đang ở CHẾ ĐỘ XEM THỬ (dữ liệu mẫu). Vào Thêm → Tắt xem thử để dùng thật.</div>' : '') + html;
+  $('#app').innerHTML = (DEMO ? '<div class="demo">Đang ở CHẾ ĐỘ XEM THỬ (dữ liệu mẫu). Vào Quản lý → Tắt xem thử để dùng thật.</div>' : '') + html;
   hydratePhotos();
 }
 const topbar = (title, right = '') => `<div class="topbar"><button class="ib" onclick="back()">${I('back')}</button><h1>${esc(title)}</h1>${right}</div>`;
@@ -343,7 +343,7 @@ function vHome() {
     ['Việc hôm nay', todays.length, 'cal', '#f97316', '#fff1e6', 'today'],
     ['Đang thực hiện', act.filter(j => j.status === 'dang_lam').length, 'wrench', '#3b82f6', '#eaf2ff', 'dang_lam'],
     ['Đã thực hiện', act.filter(j => j.status === 'cho_khach_duyet').length, 'clock', '#eab308', '#fef9e6', 'cho_khach_duyet'],
-    ['Chờ thanh toán', act.filter(isWaitPay).length, 'card', '#a855f7', '#f5edff', 'cho_tt'],
+    ['Chờ làm', act.filter(j => j.status === 'cho_lam').length, 'card', '#a855f7', '#f5edff', 'cho_lam'],
     ['Hoàn thành hôm nay', act.filter(j => j.status === 'hoan_thanh' && tsDay(j.checkOut) === t).length, 'ok', '#22c55e', '#eafaf0', 'xong_hn'],
   ];
   return `
@@ -562,7 +562,7 @@ let custQ = '';
 function vCustomers() {
   let cs = S.customers.slice().sort((a, b) => a.name.localeCompare(b.name, 'vi'));
   if (custQ) { const q = custQ.toLowerCase(); cs = cs.filter(c => [c.name, c.phone, c.address].join(' ').toLowerCase().includes(q)); }
-  return `<div class="topbar" style="padding-left:14px"><h1>Khách hàng (${S.customers.length})</h1></div>
+  return `${topbar('Khách hàng (' + S.customers.length + ')')}
   <div class="search">${I('search', 's')}<input placeholder="Tìm tên, SĐT, địa chỉ…" value="${esc(custQ)}" oninput="custQ=this.value;clearTimeout(window._q);window._q=setTimeout(()=>{render();const i=document.querySelector('.search input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},350)"></div>
   ${cs.map(c => { const js = activeJobs().filter(j => j.customerId === c.id); const no = js.reduce((s, j) => s + remain(j), 0);
     return `<div class="item" onclick="go('#/cust/${c.id}')"><div class="av2">${initials(c.name)}</div><div class="grow"><b>${esc(c.name)}</b><div class="mu sm">${esc(c.phone || '')}${c.address ? ' · ' + esc(c.address) : ''}</div><div class="sm">${js.length} việc${no ? ` · <span class="rd">nợ ${hideM(no)}</span>` : ''}</div></div>${I('right', 's')}</div>`; }).join('') || '<div class="empty">Chưa có khách hàng. Khách sẽ tự thêm khi tạo công việc.</div>'}`;
@@ -598,7 +598,7 @@ async function saveCust(id) {
 /* ========== Nhân viên ========== */
 function vStaff() {
   const t = today(), ym = t.slice(0, 7);
-  return `<div class="topbar" style="padding-left:14px"><h1>Nhân viên (${S.staff.length})</h1></div>
+  return `${topbar('Nhân viên (' + S.staff.length + ')')}
   ${S.staff.filter(s => !s.off).concat(S.staff.filter(s => s.off)).map(s => { const js = activeJobs().filter(j => (j.staff || '').toLowerCase() === s.name.toLowerCase());
     return `<div class="item" onclick="go('#/staffv/${s.id}')" style="${s.off ? 'opacity:.55' : ''}"><div class="av2">${initials(s.name)}</div><div class="grow"><b>${esc(s.name)}</b>${s.off ? ' <span class="mu sm">(đã nghỉ)</span>' : ''}<div class="mu sm">${esc(s.phone || '')}${s.role ? ' · ' + esc(s.role) : ''}</div>
     <div class="sm">Hôm nay: ${js.filter(j => j.date === t).length} việc · Tháng này xong: ${js.filter(j => j.status === 'hoan_thanh' && tsDay(j.checkOut).startsWith(ym)).length}</div></div>${I('right', 's')}</div>`; }).join('') || '<div class="empty">Chưa có nhân viên. Bấm nút + để thêm.</div>'}`;
@@ -633,9 +633,9 @@ async function saveStaff(id) {
 function vMore() {
   const fs = FolderSync;
   const store = fs.handle ? `Đang lưu vào thư mục "${esc(fs.handle.name)}"${fs.last ? ' · lần cuối ' + fmtDT(fs.last) : ''}` : 'Lưu trong bộ nhớ app trên máy';
-  const items = [['#/cash', 'coin', 'Dòng tiền thu chi', 'Đã thu hôm nay, trong tháng, còn phải thu'], ['#/storage', 'folder', 'Lưu trữ & sao lưu', store],
+  const items = [['#/customers', 'users', 'Khách hàng', `${S.customers.length} khách`], ['#/staff', 'ucheck', 'Nhân viên', `${S.staff.length} nhân viên`], ['#/cash', 'coin', 'Dòng tiền thu chi', 'Đã thu hôm nay, trong tháng, còn phải thu'], ['#/storage', 'folder', 'Lưu trữ & sao lưu', store],
     ['#/settings', 'gear', 'Thông tin cửa hàng', 'Tên, SĐT, bảo hành in trên phiếu dịch vụ'], ['#/help', 'doc', 'Hướng dẫn sử dụng', 'Cài lên điện thoại, cách lưu dữ liệu']];
-  return `<div class="topbar" style="padding-left:14px"><h1>Thêm</h1></div>
+  return `<div class="topbar" style="padding-left:14px"><h1>Quản lý</h1></div>
   ${items.map(([h, ic, t, d]) => `<div class="item" onclick="go('${h}')"><div class="av2">${I(ic)}</div><div class="grow"><b>${t}</b><div class="mu sm">${d}</div></div>${I('right', 's')}</div>`).join('')}
   <div class="item" onclick="setDemo(${!DEMO})"><div class="av2">${I('eye')}</div><div class="grow"><b>${DEMO ? 'Tắt xem thử, về dữ liệu thật' : 'Xem thử với dữ liệu mẫu'}</b><div class="mu sm">Dữ liệu mẫu để riêng, không lẫn vào dữ liệu thật</div></div></div>
   <div class="mu sm" style="text-align:center;margin-top:20px">Nhật ký công việc · phiên bản ${APP_VER}</div>`;
@@ -709,7 +709,7 @@ function vHelp() {
   <p>Sau lần mở đầu, app chạy được cả khi không có mạng.</p>
   <b>Quy trình 1 việc</b>
   <p>1. Bấm + ở tab Công việc để tạo việc (khách mới tự lưu vào danh bạ).<br>2. Tới nơi: "Bắt đầu làm" để ghi giờ vào, chụp ảnh trước khi làm.<br>3. Xong: "Hoàn thành" ghi giờ ra, chụp ảnh sau, ghi thu tiền.<br>4. Chưa xong: "Chưa xong" → chọn ngày hẹn, việc sang trạng thái Chờ làm lại và hiện ở lịch ngày đó.<br>5. Bấm "Phiếu dịch vụ" để gửi khách (In / Lưu PDF hoặc Chia sẻ).</p>
-  <b>Dữ liệu</b><p>Tất cả lưu trên máy, không cần mạng. Nhớ sao lưu ra file thường xuyên (Thêm → Lưu trữ & sao lưu).</p></div>`;
+  <b>Dữ liệu</b><p>Tất cả lưu trên máy, không cần mạng. Nhớ sao lưu ra file thường xuyên (Quản lý → Lưu trữ & sao lưu).</p></div>`;
 }
 function setDemo(on) {
   if (on) localStorage.setItem('qlcv_demo', '1'); else localStorage.removeItem('qlcv_demo');
