@@ -363,7 +363,7 @@ function vHome() {
 }
 function nameForm() {
   openSheet(`<h3>Tên của bạn</h3><div class="mu sm">Tên này hiện ở lời chào trang chủ.</div>
-  <input class="in" id="fName" style="margin-top:10px" value="${S.settings.owner === DEF_SETTINGS.owner ? '' : esc(S.settings.owner)}" placeholder="VD: Long Nguyễn">
+  <input class="in" id="fName" style="margin-top:10px" value="${S.settings.owner === DEF_SETTINGS.owner ? '' : esc(S.settings.owner)}" placeholder="Nhập tên của bạn">
   <button class="btn w" style="margin-top:14px" onclick="saveName()">Lưu</button>`);
 }
 async function saveName() { const v = $('#fName').value.trim(); if (!v) return toast('Nhập tên'); S.settings.owner = v; await saveSettings(); closeSheet(); render(); }
@@ -452,14 +452,14 @@ async function jobAct(id, act) {
   const now = Date.now();
   if (act === 'start') { j.checkIn = now; j.checkOut = null; j.status = 'dang_lam'; logJob(j, 'Bắt đầu làm'); }
   else if (act === 'done') {
-    return openSheet(`<h3>Hoàn thành việc</h3><label class="f">Kết quả thực hiện</label><textarea class="in" id="fRes">${esc(j.result || '')}</textarea>
+    return openSheet(`<h3>Hoàn thành việc</h3><label class="f">Kết quả thực hiện</label><textarea class="in" id="fRes" placeholder="Kết quả sau khi làm xong">${esc(j.result || '')}</textarea>
       <div class="mu sm" style="margin-top:8px">Giờ ra sẽ ghi là ${fmtDT(now)}. Nhớ thêm ảnh "sau khi hoàn thành".</div>
       <button class="btn g w" style="margin-top:14px" onclick="doneJob('${id}')">Xác nhận hoàn thành</button>`);
   }
   else if (act === 'approve') { j.status = 'cho_khach_duyet'; logJob(j, 'Chuyển sang Đã thực hiện'); }
   else if (act === 'resume') { j.status = 'dang_lam'; if (!j.checkIn) j.checkIn = now; logJob(j, 'Khách đã duyệt, làm tiếp'); }
   else if (act === 'later') {
-    return openSheet(`<h3>Chưa xong – hẹn làm lại</h3><label class="f">Lý do chưa xong / việc đã làm được</label><textarea class="in" id="fWhy" placeholder="VD: chờ mua ống thay, chờ khô keo…"></textarea>
+    return openSheet(`<h3>Chưa xong – hẹn làm lại</h3><label class="f">Lý do chưa xong / việc đã làm được</label><textarea class="in" id="fWhy" placeholder="Lý do chưa xong và việc đã làm được"></textarea>
       <div class="two"><div><label class="f">Hẹn ngày</label><input class="in" type="date" id="fD" value="${addDays(today(), 1)}"></div><div><label class="f">Giờ</label><input class="in" type="time" id="fT" value="${esc(j.time || '08:00')}"></div></div>
       <button class="btn w" style="margin-top:14px" onclick="laterJob('${id}')">Chuyển sang Chờ làm lại</button>`);
   }
@@ -483,7 +483,7 @@ function payForm(id) {
   <label class="f">Số tiền</label><input class="in" id="fAmt" inputmode="numeric" value="${numStr(remain(j))}" oninput="moneyInput(this)">
   <div class="two"><div><label class="f">Ngày thu</label><input class="in" type="date" id="fD" value="${today()}"></div>
   <div><label class="f">Hình thức</label><select class="in" id="fM"><option>Tiền mặt</option><option>Chuyển khoản</option></select></div></div>
-  <label class="f">Ghi chú</label><input class="in" id="fN" placeholder="VD: khách trả trước 50%">
+  <label class="f">Ghi chú</label><input class="in" id="fN" placeholder="Ghi chú thêm về khoản thu này">
   <button class="btn g w" style="margin-top:14px" onclick="savePay('${id}')">Lưu khoản thu</button>`);
 }
 async function savePay(id) {
@@ -493,8 +493,8 @@ async function savePay(id) {
 }
 function expForm(id) {
   openSheet(`<h3>Ghi chi phí cho việc này</h3>
-  <label class="f">Số tiền</label><input class="in" id="fAmt" inputmode="numeric" oninput="moneyInput(this)">
-  <label class="f">Nội dung chi</label><input class="in" id="fN" placeholder="VD: mua ống PVC, xăng xe, thuê thợ phụ">
+  <label class="f">Số tiền</label><input class="in" id="fAmt" inputmode="numeric" placeholder="Số tiền đã chi" oninput="moneyInput(this)">
+  <label class="f">Nội dung chi</label><input class="in" id="fN" placeholder="Khoản đã chi (vật tư, xăng xe, thợ phụ…)">
   <label class="f">Ngày</label><input class="in" type="date" id="fD" value="${today()}">
   <button class="btn w" style="margin-top:14px" onclick="saveExp('${id}')">Lưu khoản chi</button>`);
 }
@@ -509,7 +509,7 @@ function editPrice(id) {
   <button class="btn w" style="margin-top:14px" onclick="savePrice('${id}')">Lưu</button>`);
 }
 async function savePrice(id) { const j = jobById(id); const v = parseMoney($('#fAmt').value); logJob(j, `Đổi giá: ${money(j.price)} → ${money(v)}`); j.price = v; await save('jobs', j); closeSheet(); render(); }
-function logForm(id) { openSheet(`<h3>Ghi nhật ký</h3><textarea class="in" id="fL" placeholder="Hôm nay đã làm gì, phát sinh gì…"></textarea><button class="btn w" style="margin-top:14px" onclick="saveLog('${id}')">Lưu</button>`); }
+function logForm(id) { openSheet(`<h3>Ghi nhật ký</h3><textarea class="in" id="fL" placeholder="Ghi việc đã làm hôm nay và việc phát sinh"></textarea><button class="btn w" style="margin-top:14px" onclick="saveLog('${id}')">Lưu</button>`); }
 async function saveLog(id) { const j = jobById(id); const t = $('#fL').value.trim(); if (!t) return; logJob(j, t); await save('jobs', j); closeSheet(); render(); }
 
 /* ========== Thêm / sửa công việc ========== */
@@ -520,19 +520,19 @@ function vJobEdit(id, custId) {
   const c = custById(j.customerId) || {};
   return topbar(isNew ? 'Thêm công việc' : 'Sửa công việc') + `
   <div class="card">
-  <label class="f">Tên công việc *</label><input class="in" id="eTitle" list="dlTitle" value="${esc(j.title || '')}" placeholder="VD: Sửa nghẹt đường ống">
+  <label class="f">Tên công việc *</label><input class="in" id="eTitle" list="dlTitle" value="${esc(j.title || '')}" placeholder="Tên ngắn gọn của việc cần làm">
   <datalist id="dlTitle">${[...new Set([...S.jobs.map(x => x.title), ...JOB_TITLES])].map(t => `<option value="${esc(t)}">`).join('')}</datalist>
-  <label class="f">Tên khách hàng *</label><input class="in" id="eCust" list="dlCust" value="${esc(c.name || '')}" placeholder="Gõ tên, chọn khách cũ hoặc nhập khách mới" onchange="pickCust(this.value)">
+  <label class="f">Tên khách hàng *</label><input class="in" id="eCust" list="dlCust" value="${esc(c.name || '')}" placeholder="Nhập thông tin KH (gõ tên để chọn khách cũ)" onchange="pickCust(this.value)">
   <datalist id="dlCust">${S.customers.map(x => `<option value="${esc(x.name)}">${esc(x.phone || '')}</option>`).join('')}</datalist>
-  <label class="f">Số điện thoại khách</label><input class="in" id="ePhone" type="tel" value="${esc(c.phone || '')}">
-  <label class="f">Địa chỉ làm việc</label><input class="in" id="eAddr" value="${esc(j.address || c.address || '')}">
+  <label class="f">Số điện thoại khách</label><input class="in" id="ePhone" type="tel" placeholder="Số điện thoại của khách" value="${esc(c.phone || '')}">
+  <label class="f">Địa chỉ làm việc</label><input class="in" id="eAddr" placeholder="Địa chỉ nơi làm việc" value="${esc(j.address || c.address || '')}">
   <div class="two"><div><label class="f">Ngày thực hiện</label><input class="in" type="date" id="eDate" value="${esc(j.date)}"></div><div><label class="f">Giờ hẹn</label><input class="in" type="time" id="eTime" value="${esc(j.time || '')}"></div></div>
-  <label class="f">Nhân viên phụ trách</label><input class="in" id="eStaff" list="dlStaff" value="${esc(j.staff || '')}">
+  <label class="f">Nhân viên phụ trách</label><input class="in" id="eStaff" list="dlStaff" placeholder="Tên người phụ trách việc này" value="${esc(j.staff || '')}">
   <datalist id="dlStaff">${S.staff.map(x => `<option value="${esc(x.name)}">`).join('')}</datalist>
-  <label class="f">Tình trạng thiết bị / Công việc thực hiện</label><textarea class="in" id="eDev" placeholder="VD: Thông từ phễu dưới cầu thang, nghẹt 2 tầng…">${esc(j.device || '')}</textarea>
-  <label class="f">Kết quả thực hiện</label><textarea class="in" id="eRes">${esc(j.result || '')}</textarea>
-  <label class="f">Ghi chú</label><textarea class="in" id="eNote">${esc(j.note || '')}</textarea>
-  <div class="two"><div><label class="f">Giá / tổng tiền</label><input class="in" id="ePrice" inputmode="numeric" value="${numStr(j.price)}" oninput="moneyInput(this)"></div>
+  <label class="f">Tình trạng thiết bị / Công việc thực hiện</label><textarea class="in" id="eDev" placeholder="Công việc đang thực hiện gồm …">${esc(j.device || '')}</textarea>
+  <label class="f">Kết quả thực hiện</label><textarea class="in" id="eRes" placeholder="Kết quả sau khi làm xong">${esc(j.result || '')}</textarea>
+  <label class="f">Ghi chú</label><textarea class="in" id="eNote" placeholder="Ghi chú thêm nếu có">${esc(j.note || '')}</textarea>
+  <div class="two"><div><label class="f">Giá / tổng tiền</label><input class="in" id="ePrice" placeholder="Số tiền thỏa thuận với khách" inputmode="numeric" value="${numStr(j.price)}" oninput="moneyInput(this)"></div>
   <div><label class="f">Bảo hành (tháng)</label><input class="in" id="eWar" type="number" min="0" value="${esc(j.warrantyMonths ?? 3)}"></div></div>
   ${isNew ? '' : `<label class="f">Trạng thái</label><select class="in" id="eSt">${Object.entries(ST).map(([k, v]) => `<option value="${k}" ${k === j.status ? 'selected' : ''}>${v.t}</option>`).join('')}</select>`}
   <button class="btn w" style="margin-top:16px" onclick="saveJob('${isNew ? 'new' : j.id}')">Lưu công việc</button>
@@ -582,10 +582,10 @@ function vCust(id) {
 function vCustEdit(id) {
   const c = id === 'new' ? {} : custById(id) || {};
   return topbar(id === 'new' ? 'Thêm khách hàng' : 'Sửa khách hàng') + `<div class="card">
-  <label class="f">Tên khách *</label><input class="in" id="cN" value="${esc(c.name || '')}">
-  <label class="f">Số điện thoại</label><input class="in" id="cP" type="tel" value="${esc(c.phone || '')}">
-  <label class="f">Địa chỉ</label><input class="in" id="cA" value="${esc(c.address || '')}">
-  <label class="f">Ghi chú</label><textarea class="in" id="cNo">${esc(c.note || '')}</textarea>
+  <label class="f">Tên khách *</label><input class="in" id="cN" placeholder="Tên khách hàng" value="${esc(c.name || '')}">
+  <label class="f">Số điện thoại</label><input class="in" id="cP" type="tel" placeholder="Số điện thoại khách" value="${esc(c.phone || '')}">
+  <label class="f">Địa chỉ</label><input class="in" id="cA" placeholder="Địa chỉ khách" value="${esc(c.address || '')}">
+  <label class="f">Ghi chú</label><textarea class="in" id="cNo" placeholder="Ghi chú về khách (nếu có)">${esc(c.note || '')}</textarea>
   <button class="btn w" style="margin-top:16px" onclick="saveCust('${id}')">Lưu</button></div>`;
 }
 async function saveCust(id) {
@@ -614,9 +614,9 @@ function vStaffView(id) {
 function vStaffEdit(id) {
   const s = id === 'new' ? {} : S.staff.find(x => x.id === id) || {};
   return topbar(id === 'new' ? 'Thêm nhân viên' : 'Sửa nhân viên') + `<div class="card">
-  <label class="f">Họ tên *</label><input class="in" id="sN" value="${esc(s.name || '')}">
-  <label class="f">Số điện thoại</label><input class="in" id="sP" type="tel" value="${esc(s.phone || '')}">
-  <label class="f">Vai trò</label><input class="in" id="sR" value="${esc(s.role || '')}" placeholder="VD: Thợ chính, thợ phụ">
+  <label class="f">Họ tên *</label><input class="in" id="sN" placeholder="Họ tên nhân viên" value="${esc(s.name || '')}">
+  <label class="f">Số điện thoại</label><input class="in" id="sP" type="tel" placeholder="Số điện thoại nhân viên" value="${esc(s.phone || '')}">
+  <label class="f">Vai trò</label><input class="in" id="sR" value="${esc(s.role || '')}" placeholder="Thợ chính hoặc thợ phụ">
   ${id === 'new' ? '' : `<label class="f"><input type="checkbox" id="sO" ${s.off ? 'checked' : ''}> Đã nghỉ làm (vẫn giữ lịch sử)</label>`}
   <button class="btn w" style="margin-top:16px" onclick="saveStaff('${id}')">Lưu</button></div>`;
 }
@@ -670,10 +670,10 @@ function vCash(ymArg) {
 function vSettings() {
   const s = S.settings;
   return topbar('Thông tin cửa hàng') + `<div class="card">
-  <label class="f">Tên của bạn (hiện ở lời chào)</label><input class="in" id="gO" value="${esc(s.owner)}">
-  <label class="f">Tên công ty / cửa hàng (in trên phiếu dịch vụ, sửa được ngay trên phiếu)</label><input class="in" id="gC" value="${esc(s.company)}">
-  <label class="f">Số điện thoại hỗ trợ</label><input class="in" id="gP" type="tel" value="${esc(s.phone)}">
-  <label class="f">Địa chỉ</label><input class="in" id="gA" value="${esc(s.address)}">
+  <label class="f">Tên của bạn (hiện ở lời chào)</label><input class="in" id="gO" placeholder="Tên của bạn" value="${esc(s.owner)}">
+  <label class="f">Tên công ty / cửa hàng (in trên phiếu dịch vụ, sửa được ngay trên phiếu)</label><input class="in" id="gC" placeholder="Tên công ty hoặc cửa hàng" value="${esc(s.company)}">
+  <label class="f">Số điện thoại hỗ trợ</label><input class="in" id="gP" type="tel" placeholder="Số điện thoại để khách liên hệ" value="${esc(s.phone)}">
+  <label class="f">Địa chỉ</label><input class="in" id="gA" placeholder="Địa chỉ công ty hoặc cửa hàng" value="${esc(s.address)}">
   <label class="f">Bảo hành mặc định (tháng)</label><input class="in" id="gW" type="number" value="${esc(s.warrantyMonths)}">
   <label class="f">Điều kiện bảo hành (mỗi dòng 1 ý)</label><textarea class="in" id="gT" rows="4">${esc(s.warrantyTerms)}</textarea>
   <button class="btn w" style="margin-top:16px" onclick="saveSet()">Lưu</button></div>`;
@@ -758,7 +758,7 @@ function vBienBan(id) {
 }
 function companyForm() {
   openSheet(`<h3>Tên công ty / cửa hàng</h3><div class="mu sm">Tên này in trên đầu mọi phiếu dịch vụ.</div>
-  <input class="in" id="fCo" style="margin-top:10px" value="${esc(S.settings.company === DEF_SETTINGS.company ? '' : S.settings.company)}" placeholder="VD: Dịch vụ sửa chữa Long Nguyễn">
+  <input class="in" id="fCo" style="margin-top:10px" value="${esc(S.settings.company === DEF_SETTINGS.company ? '' : S.settings.company)}" placeholder="Nhập tên công ty hoặc cửa hàng">
   <button class="btn w" style="margin-top:14px" onclick="saveCompany()">Lưu</button>`);
 }
 async function saveCompany() { const v = $('#fCo').value.trim(); if (!v) return toast('Nhập tên'); S.settings.company = v; await saveSettings(); closeSheet(); render(); }
